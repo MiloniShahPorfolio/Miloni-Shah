@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Miloni Shah</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;1,400;1,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#F0EDE6;--ink:#0E0D0B;--muted:#767169;--border:#C9C3B8}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:'DM Mono',monospace;-webkit-font-smoothing:antialiased;max-width:480px;margin:0 auto;min-height:100vh}
+@media(min-width:520px){body{border-left:1px solid var(--border);border-right:1px solid var(--border)}}
+
+/* NAV */
+.nav-overlay{position:fixed;inset:0;background:var(--ink);z-index:300;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 40px;gap:4px;opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.16,1,.3,1)}
+.nav-overlay.open{opacity:1;pointer-events:all}
+.nav-close{position:absolute;top:28px;left:50%;transform:translateX(-50%);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:none;border:none;cursor:pointer}
+.nav-overlay a{font-family:'Playfair Display',serif;font-size:clamp(38px,10vw,52px);color:rgba(240,237,230,.8);text-decoration:none;line-height:1.25;opacity:0;transform:translateY(18px);cursor:pointer;transition:opacity .4s ease,transform .4s ease,color .2s}
+.nav-overlay.open a{opacity:1;transform:translateY(0)}
+.nav-overlay.open a:nth-child(2){transition-delay:.04s}
+.nav-overlay.open a:nth-child(3){transition-delay:.09s}
+.nav-overlay.open a:nth-child(4){transition-delay:.14s}
+.nav-overlay.open a:nth-child(5){transition-delay:.19s}
+.nav-overlay a:hover{color:#F0EDE6}
+
+/* HEADER */
+.site-header{position:sticky;top:0;z-index:100;display:flex;justify-content:center;padding:22px 0 18px;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .3s}
+.site-header.border{border-color:var(--border)}
+.hamburger{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
+.hamburger span{display:block;width:26px;height:2px;background:var(--ink)}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block;animation:pgIn .4s cubic-bezier(.16,1,.3,1) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* REVEAL */
+[data-reveal]{opacity:0;transform:translateY(36px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+[data-reveal].visible{opacity:1;transform:translateY(0)}
+
+/* FOOTER */
+.site-footer{padding:40px 24px 52px;display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid var(--border)}
+.footer-links{display:flex;flex-direction:column;gap:12px}
+.footer-links a{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.footer-top{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);cursor:pointer;background:none;border:none;font-family:'DM Mono',monospace;transition:opacity .2s}
+.footer-top:hover{opacity:.45}
+
+/* HOME */
+.hero{padding:44px 24px 48px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(54px,14vw,70px);line-height:1.02;letter-spacing:-.025em;color:var(--ink);font-weight:800}
+.hero h1 em{font-style:italic;font-weight:700}
+
+.marquee-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:9px 0;white-space:nowrap}
+.marquee-track{display:inline-flex;animation:ticker 28s linear infinite}
+.marquee-track span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 18px}
+.marquee-track span.sep{padding:0;color:var(--border)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.visual-ph{width:100%;aspect-ratio:4/3;background:#D6CDBF;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border)}
+.visual-ph span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.28)}
+
+.about-wrap{padding:0 24px}
+.about-block{padding:36px 0;border-top:1px solid var(--border)}
+.about-block:last-child{border-bottom:1px solid var(--border)}
+.about-lbl{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;margin-bottom:18px}
+.about-body{font-family:'Playfair Display',serif;font-size:19px;line-height:1.6;color:var(--ink);font-weight:400}
+
+/* WORK */
+.work-header{padding:48px 24px 32px;border-bottom:1px solid var(--border)}
+.work-eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.work-title{font-family:'Playfair Display',serif;font-size:clamp(36px,10vw,48px);line-height:1.05;font-weight:700}
+.work-title em{font-style:italic}
+.case-block{border-bottom:1px solid var(--border);cursor:pointer}
+.case-img{width:100%;aspect-ratio:3/2;position:relative;overflow:hidden;clip-path:inset(100% 0 0 0);transition:clip-path 1.2s cubic-bezier(.16,1,.3,1) .14s}
+[data-reveal].visible .case-img{clip-path:inset(0% 0 0 0)}
+.case-block:nth-child(1) .case-img{background:#D4C9BA}
+.case-block:nth-child(2) .case-img{background:#C6C9B6}
+.case-block:nth-child(3) .case-img{background:#BACAD0}
+.case-img::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 79px,rgba(0,0,0,.025) 80px),repeating-linear-gradient(0deg,transparent,transparent 79px,rgba(0,0,0,.025) 80px)}
+.case-img-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.ph-ring{width:38px;height:38px;border:1px solid rgba(0,0,0,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.2);font-size:15px}
+.ph-lbl{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.25)}
+.case-info{padding:16px 24px 24px;display:flex;flex-direction:column;gap:6px}
+.case-info-top{display:flex;justify-content:space-between;align-items:baseline}
+.case-cat{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.case-arr{font-size:16px;color:var(--ink);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.case-block:hover .case-arr{transform:translate(3px,-3px)}
+.case-name{font-family:'Playfair Display',serif;font-size:clamp(24px,6vw,30px);line-height:1.08;font-weight:700}
+.case-tagline{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.6}
+.more-wrap{padding:52px 24px 0}
+.more-lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.more-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.more-item{display:flex;justify-content:space-between;align-items:baseline;padding:17px 0;border-top:1px solid var(--border);cursor:pointer;transition:opacity .2s}
+.more-item:last-child{border-bottom:1px solid var(--border)}
+.more-item:hover{opacity:.45}
+.more-item-l{display:flex;flex-direction:column;gap:3px}
+.more-name{font-family:'Playfair Display',serif;font-size:19px;font-weight:400}
+.more-cat{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.more-arr{font-size:13px;color:var(--muted)}
+
+/* CASE STUDY */
+.cs-back{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:none;border:none;font-family:'DM Mono',monospace;cursor:pointer;padding:28px 24px 0;transition:color .2s}
+.cs-back:hover{color:var(--ink)}
+.cs-hero{padding:24px 24px 36px;border-bottom:1px solid var(--border)}
+.cs-eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.cs-title{font-family:'Playfair Display',serif;font-size:clamp(26px,7vw,38px);line-height:1.1;font-weight:700;color:var(--ink);margin-bottom:16px}
+.cs-title em{font-style:italic}
+.cs-subtitle{font-size:13px;line-height:1.7;color:var(--muted)}
+.cs-img-hero{width:100%;aspect-ratio:3/2;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.cs-img-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;border-bottom:1px solid var(--border)}
+.cs-img-sq{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.cs-section{padding:32px 24px;border-bottom:1px solid var(--border)}
+.cs-lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.cs-section-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:14px;line-height:1.2}
+.cs-body{font-size:14px;line-height:1.8;color:var(--ink);margin-bottom:14px}
+.cs-pull{font-family:'Playfair Display',serif;font-size:18px;line-height:1.5;color:var(--ink);font-style:italic;font-weight:400;border-left:2px solid var(--border);padding-left:18px;margin:20px 0}
+.approach-grid{display:flex;flex-direction:column}
+.approach-item{padding:20px 0;border-top:1px solid var(--border)}
+.approach-num{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.approach-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;margin-bottom:8px}
+.approach-body{font-size:13px;line-height:1.75;color:var(--muted)}
+.impact-grid{display:flex;flex-direction:column}
+.impact-row{display:flex;align-items:baseline;gap:16px;padding:20px 0;border-top:1px solid var(--border)}
+.impact-num{font-family:'Playfair Display',serif;font-size:40px;line-height:1;color:var(--ink);white-space:nowrap;min-width:90px;font-weight:700}
+.impact-desc{font-size:12px;line-height:1.65;color:var(--muted)}
+.learning-item{display:flex;gap:16px;align-items:flex-start;padding:20px 0;border-top:1px solid var(--border)}
+.learning-n{font-size:10px;letter-spacing:.1em;color:var(--muted);white-space:nowrap;padding-top:2px;min-width:24px}
+.learning-txt{font-size:14px;line-height:1.75;color:var(--ink)}
+.cs-next{display:flex;justify-content:space-between;align-items:center;padding:28px 24px;cursor:pointer;transition:opacity .2s;border-top:1px solid var(--border)}
+.cs-next:hover{opacity:.55}
+.cs-next-lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cs-next-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-top:4px}
+.cs-next-arr{font-size:20px}
+
+/* ABOUT PAGE */
+.about-page{padding:48px 24px 0}
+.about-page-title{font-family:'Playfair Display',serif;font-size:clamp(36px,10vw,52px);line-height:1.05;font-weight:700;margin-bottom:48px}
+.about-page-title em{font-style:italic}
+.about-row{display:grid;grid-template-columns:100px 1fr;gap:24px;padding:36px 0;border-top:1px solid var(--border)}
+.about-row:last-child{border-bottom:1px solid var(--border)}
+.about-row-lbl{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;padding-top:3px;line-height:1.4}
+.about-row-content{font-family:'Playfair Display',serif;font-size:16px;line-height:1.7;color:var(--ink);font-weight:400}
+.about-row-content p+p{margin-top:14px}
+.number-row{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+.number-row:first-child{padding-top:0}
+.number-val{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;line-height:1;color:var(--ink);min-width:80px}
+.number-desc{font-size:11px;line-height:1.6;color:var(--muted)}
+.skills-list{display:flex;flex-wrap:wrap;gap:8px}
+.skill-tag{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);padding:5px 12px}
+.exp-item{padding:14px 0;border-bottom:1px solid var(--border)}
+.exp-item:first-child{padding-top:0}
+.exp-company{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--ink)}
+.exp-role{font-size:11px;letter-spacing:.06em;color:var(--muted);margin-top:3px}
+.exp-year{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--border);margin-top:2px}
+
+/* RESPONSIVE */
+@media(min-width:600px){
+  body{max-width:580px}
+  .hero h1{font-size:clamp(60px,12vw,80px)}
+  .about-body{font-size:21px}
+}
+@media(min-width:900px){
+  body{max-width:100%;border:none}
+  .page,.visual-ph{max-width:700px;margin-left:auto;margin-right:auto}
+  .hero{padding:64px 40px 56px}
+  .hero h1{font-size:clamp(64px,8vw,96px)}
+  .about-wrap{padding:0 40px}
+  .about-body{font-size:22px}
+  .work-header{padding:64px 40px 40px}
+  .case-info{padding:20px 40px 32px}
+  .more-wrap{padding:64px 40px 0}
+  .cs-back{padding:32px 40px 0}
+  .cs-hero{padding:28px 40px 44px}
+  .cs-section{padding:40px}
+  .approach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .approach-item{border-top:none;border-right:1px solid var(--border);padding:0 24px 0 0}
+  .approach-item:first-child{padding-left:0}
+  .approach-item:nth-child(2){padding-left:24px}
+  .approach-item:last-child{border-right:none;padding-right:0;padding-left:24px}
+  .impact-grid{flex-direction:row}
+  .impact-row{flex:1;border-top:none;border-left:1px solid var(--border);padding:0 0 0 28px}
+  .impact-row:first-child{border-left:none;padding-left:0}
+  .site-footer{padding:48px 40px 60px}
+  .cs-next{padding:32px 40px}
+  .about-page{padding:64px 40px 0}
+  .about-row{grid-template-columns:140px 1fr;gap:40px}
+  .about-row-content{font-size:17px}
+}
+@media(min-width:1200px){
+  .page,.visual-ph{max-width:780px}
+  .hero h1{font-size:100px}
+}
+</style>
+</head>
+<body>
+
+<div class="nav-overlay" id="navOverlay">
+  <button class="nav-close" id="navClose">CLOSE ✕</button>
+  <a id="nav-home">Home</a>
+  <a id="nav-work">Work</a>
+  <a id="nav-about">About</a>
+  <a href="/cdn-cgi/l/email-protection#09616c656566496460656667607a616861276a6664">Contact</a>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</header>
+
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <h1>Digital<br>Strategist,<br><em>Belief</em><br>Builder.</h1>
+  </section>
+
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Luxury Hospitality</span><span class="sep">·</span><span>Brand Strategy</span><span class="sep">·</span><span>Content Systems</span><span class="sep">·</span><span>CRM Funnels</span><span class="sep">·</span><span>Luxury F&amp;B</span><span class="sep">·</span><span>Meta Ads</span><span class="sep">·</span><span>Email Marketing</span><span class="sep">·</span><span>Luxury Jewellery</span><span class="sep">·</span><span>YouTube Strategy</span><span class="sep">·</span><span>eCommerce</span><span class="sep">·</span><span>Real Estate</span><span class="sep">·</span><span>FMCG</span><span class="sep">·</span><span>Luxury Hospitality</span><span class="sep">·</span><span>Brand Strategy</span><span class="sep">·</span><span>Content Systems</span><span class="sep">·</span><span>CRM Funnels</span><span class="sep">·</span><span>Luxury F&amp;B</span><span class="sep">·</span><span>Meta Ads</span><span class="sep">·</span><span>Email Marketing</span><span class="sep">·</span><span>Luxury Jewellery</span><span class="sep">·</span><span>YouTube Strategy</span><span class="sep">·</span><span>eCommerce</span><span class="sep">·</span><span>Real Estate</span><span class="sep">·</span><span>FMCG</span><span class="sep">·</span>
+    </div>
+  </div>
+
+  <div class="visual-ph"><span>— Placeholder —</span></div>
+
+  <div class="about-wrap">
+    <div class="about-block" data-reveal>
+      <div class="about-lbl" id="who-arrow" style="cursor:pointer;">WHO I AM <span>↗</span></div>
+      <p class="about-body">I have a Master's in Advertising, which is a way of saying I was trained to make people care about things they didn't know they needed to care about. Turns out, I'm quite good at it.<br><br>For the past 5 years I've worked across luxury, entertainment, FMCG, education, fashion eCommerce, real estate, hospitality, and jewellery — with brands that needed people to not just notice them, but believe in them. Because strategy that doesn't build belief doesn't build anything.<br><br>My process involves a lot of thinking out loud, several cups of chai, and an unreasonable amount of time spent understanding the audience before touching the brief. My colleagues call it thorough. I call it necessary — and that gap is where I work.</p>
+    </div>
+
+    <div class="about-block" data-reveal>
+      <div class="about-lbl">WHAT I DO <span>↗</span></div>
+      <p class="about-body">I use data to find the real question — then I use storytelling to answer it.<br><br>Most strategies fail not because the targeting was wrong or the budget was thin. They fail because nobody stopped to ask what the brand actually means to the person on the other side. I build strategies that start there. Brand narratives, content systems, CRM journeys — all of it designed around intent, not just reach.<br><br>The work only counts if it changes how someone thinks, feels, or decides.</p>
+    </div>
+
+    <div class="about-block" data-reveal>
+      <div class="about-lbl">WHY I DO IT <span>↓</span></div>
+      <p class="about-body">I got into strategy because I kept noticing the same thing — brands spending energy in the wrong direction. More content, more platforms, more noise. Nobody stopping to ask whether any of it was actually landing with the person it was meant for.<br><br>I wanted to be the person who asks that question before the work starts. Five years in, I still think it's the most important question in the room.</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="/cdn-cgi/l/email-protection#472f222b2b28072a2e2b28292e342f262f6924282a">EMAIL ↗</a>
+      <a href="https://linkedin.com" target="_blank">LINKEDIN ↗</a>
+    </div>
+    <button class="footer-top" id="home-top">FROM THE TOP ↑</button>
+  </footer>
+</div>
+
+
+<!-- WORK -->
+<div class="page" id="page-work">
+  <div class="work-header">
+    <div class="work-eyebrow">Selected Work</div>
+    <h1 class="work-title">Case <em>Studies</em></h1>
+  </div>
+
+  <div class="case-block" id="go-ahilya">
+    <div data-reveal>
+      <div class="case-img"><div class="case-img-inner"><div class="ph-ring">⬚</div><div class="ph-lbl">Image · Video placeholder</div></div></div>
+      <div class="case-info">
+        <div class="case-info-top"><span class="case-cat">01 — Luxury Hospitality</span><span class="case-arr">↗</span></div>
+        <div class="case-name">Ahilya Fort</div>
+        <div class="case-tagline">Heritage Brand · Maheshwar &amp; Goa · 60% qualified lead jump</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="case-block" id="go-circle">
+    <div data-reveal>
+      <div class="case-img"><div class="case-img-inner"><div class="ph-ring">⬚</div><div class="ph-lbl">Image · Video placeholder</div></div></div>
+      <div class="case-info">
+        <div class="case-info-top"><span class="case-cat">02 — Art, Culture &amp; Community</span><span class="case-arr">↗</span></div>
+        <div class="case-name">Circle Sixty Nine</div>
+        <div class="case-tagline">Bistro &amp; Bar · Worli, Mumbai · 100% footfall increase</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="case-block" id="go-colors">
+    <div data-reveal>
+      <div class="case-img"><div class="case-img-inner"><div class="ph-ring">⬚</div><div class="ph-lbl">Image · Video placeholder</div></div></div>
+      <div class="case-info">
+        <div class="case-info-top"><span class="case-cat">03 — Entertainment</span><span class="case-arr">↗</span></div>
+        <div class="case-name">Colors TV Middle East</div>
+        <div class="case-tagline">GEC · Regional · 81% YouTube watch time increase</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="more-wrap" data-reveal>
+    <div class="more-lbl">More Work</div>
+    <div class="more-item"><div class="more-item-l"><div class="more-name">Luxury Fashion eCommerce</div><div class="more-cat">Brand Strategy · Social Media · Email</div></div><span class="more-arr">↗</span></div>
+    <div class="more-item"><div class="more-item-l"><div class="more-name">Luxury Real Estate</div><div class="more-cat">Digital Strategy · Lead Generation</div></div><span class="more-arr">↗</span></div>
+    <div class="more-item"><div class="more-item-l"><div class="more-name">Luxury Jewellery</div><div class="more-cat">Content Strategy · Meta Ads · Community</div></div><span class="more-arr">↗</span></div>
+    <div class="more-item"><div class="more-item-l"><div class="more-name">Luxury Lifestyle</div><div class="more-cat">Brand Communication · Digital Marketing</div></div><span class="more-arr">↗</span></div>
+    <div class="more-item"><div class="more-item-l"><div class="more-name">FMCG &amp; Education</div><div class="more-cat">Performance Marketing · Analytics</div></div><span class="more-arr">↗</span></div>
+  </div>
+
+  <footer class="site-footer" style="margin-top:52px">
+    <div class="footer-links">
+      <a href="/cdn-cgi/l/email-protection#a4ccc1c8c8cbe4c9cdc8cbcacdd7ccc5cc8ac7cbc9">EMAIL ↗</a>
+      <a href="https://linkedin.com" target="_blank">LINKEDIN ↗</a>
+    </div>
+    <button class="footer-top" id="work-top">FROM THE TOP ↑</button>
+  </footer>
+</div>
+
+
+<!-- AHILYA FORT -->
+<div class="page" id="page-cs-ahilya">
+  <button class="cs-back" id="back-ahilya">← Back to Work</button>
+  <div class="cs-hero">
+    <div class="cs-eyebrow">01 — Luxury Hospitality · Heritage Brand</div>
+    <h1 class="cs-title">How contextual storytelling drove a <em>60% jump in qualified leads.</em></h1>
+    <p class="cs-subtitle">Ahilya Fort is a heritage hospitality brand rooted in Maheshwar, with a sister property in Goa.</p>
+  </div>
+  <div class="cs-img-hero" style="background:#D4C9BA">
+    <div class="ph-ring" style="width:40px;height:40px;border:1px solid rgba(0,0,0,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.2)">⬚</div>
+    <div style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.25);margin-top:8px">Hero Image · Video placeholder</div>
+  </div>
+  <div class="cs-img-grid">
+    <div class="cs-img-sq" style="background:#C8BFB0"><div style="width:28px;height:28px;border:1px solid rgba(0,0,0,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.18);font-size:12px">⬚</div><div style="font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.22)">Detail shot</div></div>
+    <div class="cs-img-sq" style="background:#BDB3A4"><div style="width:28px;height:28px;border:1px solid rgba(0,0,0,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.18);font-size:12px">⬚</div><div style="font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.22)">Detail shot</div></div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">The Challenge</div>
+    <div class="cs-section-title">Despite a massive legacy, the digital presence was attracting the wrong guest.</div>
+    <p class="cs-body">People were evaluating Ahilya Fort like a standard luxury hotel — comparing room rates, reading amenity lists, treating it like any other premium stay. The deep cultural significance wasn't landing. The soulful heritage experience wasn't being communicated.</p>
+    <p class="cs-body">The bookings were low-intent. The guests were arriving with the wrong expectations. And the Fort — with everything it stands for — was being reduced to a transaction.</p>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">The Insight</div>
+    <div class="cs-section-title">The problem wasn't a lack of interest. It was a lack of context.</div>
+    <p class="cs-body">In the premium segment, if you don't sell the history, you're just selling a room — and that makes you a commodity. The Fort's legacy was never the backdrop. It was the product. We needed to stop selling rooms and start selling stewardship.</p>
+    <div class="cs-pull">"Context is what converts. And context was entirely missing."</div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What We Did</div>
+    <div class="cs-section-title">Stopped leading with amenities. Started leading with meaning.</div>
+    <div class="approach-grid">
+      <div class="approach-item">
+        <div class="approach-num">01 — Content Reframing</div>
+        <div class="approach-name">Every touchpoint rewritten around heritage</div>
+        <p class="approach-body">Not because it sounded premium — because it was true. The Fort's story was always the product. We just made sure it arrived before the room rate did.</p>
+      </div>
+      <div class="approach-item">
+        <div class="approach-num">02 — Behavioural CRM</div>
+        <div class="approach-name">Three traveller mindsets. Three distinct conversations.</div>
+        <p class="approach-body">The Culture Seeker, the Heritage Traveller, the Mindful Explorer. Each received communication that spoke directly to why they specifically would care — not a generic luxury pitch.</p>
+      </div>
+      <div class="approach-item">
+        <div class="approach-num">03 — Visual Body Language</div>
+        <div class="approach-name">Stopped broadcasting. Started documenting.</div>
+        <p class="approach-body">Artisan detail, living history, the texture of a place that hasn't forgotten who it is. Content designed to attract the right eyes — and quietly repel the wrong ones.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What Happened</div>
+    <div class="impact-grid">
+      <div class="impact-row"><div class="impact-num">60%</div><div class="impact-desc">Jump in qualified leads. The enquiries that came in weren't asking about price. They were asking about the experience. That's the shift.</div></div>
+      <div class="impact-row"><div class="impact-num">3×</div><div class="impact-desc">Email open rates — from 0.7% to 2.1%. Hyper-relevant segmentation meant every message landed with the right person at the right moment.</div></div>
+    </div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What I Learned</div>
+    <div class="learning-item"><div class="learning-n">01</div><div class="learning-txt">Filtering the wrong audience out is as valuable as pulling the right one in. Volume is not the metric. Quality of intent is.</div></div>
+    <div class="learning-item"><div class="learning-n">02</div><div class="learning-txt">In luxury, the moment you lead with what something means rather than what it costs — you stop competing on a metric you were never going to win anyway.</div></div>
+  </div>
+
+  <div class="cs-next" id="next-ahilya">
+    <div><div class="cs-next-lbl">Next Case Study</div><div class="cs-next-name">Circle Sixty Nine</div></div>
+    <span class="cs-next-arr">→</span>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-links"><a href="/cdn-cgi/l/email-protection#fb939e979794bb96929794959288939a93d5989496">EMAIL ↗</a><a href="https://linkedin.com" target="_blank">LINKEDIN ↗</a></div>
+    <button class="footer-top" id="ahilya-top">FROM THE TOP ↑</button>
+  </footer>
+</div>
+
+
+<!-- CIRCLE SIXTY NINE -->
+<div class="page" id="page-cs-circle">
+  <button class="cs-back" id="back-circle">← Back to Work</button>
+  <div class="cs-hero">
+    <div class="cs-eyebrow">02 — Art, Culture &amp; Community · Worli, Mumbai</div>
+    <h1 class="cs-title">When the room has soul, the <em>digital presence should too.</em></h1>
+    <p class="cs-subtitle">Circle Sixty Nine is a neighbourhood bistro in Worli, Mumbai — part dining space, part cultural heartbeat. A place where art, conversation, and community share the same table.</p>
+  </div>
+  <div class="cs-img-hero" style="background:#C6C9B6">
+    <div class="ph-ring" style="width:40px;height:40px;border:1px solid rgba(0,0,0,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.2)">⬚</div>
+    <div style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.25);margin-top:8px">Hero Image · Video placeholder</div>
+  </div>
+  <div class="cs-img-grid">
+    <div class="cs-img-sq" style="background:#B8BCAA"><div style="width:28px;height:28px;border:1px solid rgba(0,0,0,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.18);font-size:12px">⬚</div><div style="font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.22)">Detail shot</div></div>
+    <div class="cs-img-sq" style="background:#AAAE9C"><div style="width:28px;height:28px;border:1px solid rgba(0,0,0,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.18);font-size:12px">⬚</div><div style="font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.22)">Detail shot</div></div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">The Challenge</div>
+    <div class="cs-section-title">The challenge wasn't awareness. It was conversion from interest to action.</div>
+    <p class="cs-body">Digital visibility was consistent — people were seeing Circle Sixty Nine online. But that discovery wasn't reliably translating into chairs filled on-ground. There was a friction gap.</p>
+    <p class="cs-body">The digital storytelling was episodic — it showed food, but it didn't sell the vibe or the occasion. Visual storytelling lacked a consistent creative direction. WhatsApp existed as a channel without a defined role in driving behaviour. The space had soul. The content didn't show it.</p>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">The Insight</div>
+    <div class="cs-section-title">Digital communication sets expectations. The experience delivers conversion.</div>
+    <p class="cs-body">In F&amp;B, digital communication sets the table. The experience serves the meal. If the table isn't set right — if someone can't feel what kind of place this is before they arrive — guests never show up.</p>
+    <div class="cs-pull">"You can't build a community by announcing yourself. You build it by showing people they already belong."</div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What We Did</div>
+    <div class="cs-section-title">Made the culture visible.</div>
+    <div class="approach-grid">
+      <div class="approach-item">
+        <div class="approach-num">01 — Visual Language</div>
+        <div class="approach-name">Off the plate, into the room</div>
+        <p class="approach-body">Rebuilt creative direction around the full life of the space — the art on the walls, people mid-conversation, the light at a certain hour. Content that said this is the kind of place, and the kind of crowd — before anyone had to ask.</p>
+      </div>
+      <div class="approach-item">
+        <div class="approach-num">02 — Events as Invitations</div>
+        <div class="approach-name">A door worth walking through</div>
+        <p class="approach-body">Events stopped being announcements and became invitations. Specific, considered, worth rearranging your Saturday for. Each one a reason for the community to gather — and for someone new to realise they'd found their people.</p>
+      </div>
+      <div class="approach-item">
+        <div class="approach-num">03 — WhatsApp as Community Thread</div>
+        <div class="approach-name">Warm, direct, closing</div>
+        <p class="approach-body">Not broadcasting — connecting. A direct line that turned curiosity into presence, presence into regulars, and regulars into community. Every message had one job: make showing up feel easy.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What Happened</div>
+    <div class="impact-grid">
+      <div class="impact-row"><div class="impact-num">100%</div><div class="impact-desc">Footfall doubled during event-led campaigns. The people who came weren't just customers — they were exactly the audience Circle Sixty Nine had always been for. The room started matching the vision.</div></div>
+    </div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What I Learned</div>
+    <div class="learning-item"><div class="learning-n">01</div><div class="learning-txt">For a space built on culture, the strategy is the creative. There's no separating brand from community from content — they're the same thing expressed in different places.</div></div>
+    <div class="learning-item"><div class="learning-n">02</div><div class="learning-txt">Neighbourhood brands don't need reach. They need resonance. When the digital presence finally reflected what Circle Sixty Nine actually stood for, the right people found it. They always do — they just needed to be shown the door.</div></div>
+  </div>
+
+  <div class="cs-next" id="next-circle">
+    <div><div class="cs-next-lbl">Next Case Study</div><div class="cs-next-name">Colors TV Middle East</div></div>
+    <span class="cs-next-arr">→</span>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-links"><a href="/cdn-cgi/l/email-protection#d2bab7bebebd92bfbbbebdbcbba1bab3bafcb1bdbf">EMAIL ↗</a><a href="https://linkedin.com" target="_blank">LINKEDIN ↗</a></div>
+    <button class="footer-top" id="circle-top">FROM THE TOP ↑</button>
+  </footer>
+</div>
+
+
+<!-- COLORS TV -->
+<div class="page" id="page-cs-colors">
+  <button class="cs-back" id="back-colors">← Back to Work</button>
+  <div class="cs-hero">
+    <div class="cs-eyebrow">03 — General Entertainment · Media</div>
+    <h1 class="cs-title">They weren't running out of content. They were running out of reasons <em>for people to stay.</em></h1>
+    <p class="cs-subtitle">Colors TV Middle East is a general entertainment channel serving a culturally diverse regional audience.</p>
+  </div>
+  <div class="cs-img-hero" style="background:#BACAD0">
+    <div class="ph-ring" style="width:40px;height:40px;border:1px solid rgba(0,0,0,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.2)">⬚</div>
+    <div style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.25);margin-top:8px">Hero Image · Video placeholder</div>
+  </div>
+  <div class="cs-img-grid">
+    <div class="cs-img-sq" style="background:#AABBC2"><div style="width:28px;height:28px;border:1px solid rgba(0,0,0,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.18);font-size:12px">⬚</div><div style="font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.22)">Detail shot</div></div>
+    <div class="cs-img-sq" style="background:#9AACB4"><div style="width:28px;height:28px;border:1px solid rgba(0,0,0,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.18);font-size:12px">⬚</div><div style="font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.22)">Detail shot</div></div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">The Challenge</div>
+    <div class="cs-section-title">The challenge was not content supply. It was retention and efficiency.</div>
+    <p class="cs-body">Despite a high volume of output, digital performance — particularly on YouTube — was not translating into sustained watch time or efficient media outcomes. Audiences were clicking into videos but not staying long enough to drive watch time or justify rising CPVs.</p>
+    <p class="cs-body">Existing content formats were misaligned with regional consumption behaviour, leading to inefficient use of both content and media spend.</p>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">The Insight</div>
+    <div class="cs-section-title">Content was not failing. Formats were.</div>
+    <p class="cs-body">Stories had cultural relevance, but the way they were packaged did not encourage audiences to stay engaged. The opportunity lay in optimising how content was presented — not increasing how much was published.</p>
+    <div class="cs-pull">"The highest-leverage intervention is often not more content, but better packaged content."</div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What We Did</div>
+    <div class="cs-section-title">Stopped optimising for output. Started optimising for retention.</div>
+    <div class="approach-grid">
+      <div class="approach-item">
+        <div class="approach-num">01 — Hook Optimisation</div>
+        <div class="approach-name">Win the first eight seconds</div>
+        <p class="approach-body">Rebuilt formats around stronger entry points. Because if you lose them in the opening, nothing else matters. The hook isn't a creative choice — it's a strategic one.</p>
+      </div>
+      <div class="approach-item">
+        <div class="approach-num">02 — Format Testing</div>
+        <div class="approach-name">Built for this audience, not borrowed from another</div>
+        <p class="approach-body">Tested meme-led and character-driven formats calibrated to regional behaviour. Not adapted from generic best practice. Designed specifically for how the Middle East audience actually engages.</p>
+      </div>
+      <div class="approach-item">
+        <div class="approach-num">03 — Unified Platform Logic</div>
+        <div class="approach-name">Social creates curiosity. YouTube earns the time.</div>
+        <p class="approach-body">Restructured the platform relationship so each channel had a defined role. Validated everything organically before amplification. Spend follows signal — not the other way around.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What Happened</div>
+    <div class="impact-grid">
+      <div class="impact-row"><div class="impact-num">81%</div><div class="impact-desc">Increase in YouTube watch time. The content hadn't changed — the packaging had.</div></div>
+      <div class="impact-row"><div class="impact-num">70%</div><div class="impact-desc">Growth in social views. More people entering, more people staying.</div></div>
+      <div class="impact-row"><div class="impact-num">−30%</div><div class="impact-desc">Reduction in CPV. The media got more efficient because the content earned it first.</div></div>
+    </div>
+  </div>
+
+  <div class="cs-section" data-reveal>
+    <div class="cs-lbl">What I Learned</div>
+    <div class="learning-item"><div class="learning-n">01</div><div class="learning-txt">The most expensive thing you can do in media is amplify content that hasn't proved itself yet. Organic validation isn't a step you skip when you're in a hurry — it's the step that makes the paid work worth doing.</div></div>
+    <div class="learning-item"><div class="learning-n">02</div><div class="learning-txt">Spend follows signal. Always. When the content earns attention organically, paid amplification multiplies it. When it doesn't, paid just accelerates the waste.</div></div>
+  </div>
+
+  <div class="cs-next" id="next-colors">
+    <div><div class="cs-next-lbl">Back to First</div><div class="cs-next-name">Ahilya Fort</div></div>
+    <span class="cs-next-arr">→</span>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-links"><a href="/cdn-cgi/l/email-protection#f49c9198989bb4999d989b9a9d879c959cda979b99">EMAIL ↗</a><a href="https://linkedin.com" target="_blank">LINKEDIN ↗</a></div>
+    <button class="footer-top" id="colors-top">FROM THE TOP ↑</button>
+  </footer>
+</div>
+
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div class="about-page">
+    <h1 class="about-page-title">About <em>Miloni</em></h1>
+
+    <div class="about-row" data-reveal>
+      <div class="about-row-lbl">Bio</div>
+      <div class="about-row-content">
+        <p>I started out wanting to be a Social Media Manager. My first job had other plans — the moment I got my hands on different aspects of marketing, I knew I needed to be in the rooms where strategy is being built, not just where it's being executed. Five years of real brands, real briefs, and occasionally very strong client opinions taught me the rest.</p>
+        <p>I've worked across luxury, entertainment, FMCG, education, fashion eCommerce, real estate, hospitality, and jewellery. What I found across all of them is the same thing — the brands that win aren't the loudest ones. They're the ones that actually understand who they're talking to.</p>
+        <p>When I'm not strategising, I'm painting — something I've done since I was a kid and the only place where making a mess is genuinely part of the process. I've recently added reading to the list, which mostly means I'm now overthinking books the same way I overthink briefs.</p>
+        <p>If you need a strategy that actually moves people — not just metrics, but people — let's talk.</p>
+      </div>
+    </div>
+
+    <div class="about-row" data-reveal>
+      <div class="about-row-lbl">By the Numbers</div>
+      <div class="about-row-content">
+        <div class="number-row"><div class="number-val">5</div><div class="number-desc">Years of experience across brand and digital strategy</div></div>
+        <div class="number-row"><div class="number-val">9</div><div class="number-desc">Categories — from luxury hospitality to general entertainment</div></div>
+        <div class="number-row"><div class="number-val">60%</div><div class="number-desc">Jump in qualified leads — Ahilya Fort brand repositioning</div></div>
+        <div class="number-row"><div class="number-val">81%</div><div class="number-desc">Increase in YouTube watch time — Colors TV Middle East</div></div>
+        <div class="number-row"><div class="number-val">100%</div><div class="number-desc">Footfall increase during event-led campaigns — Circle Sixty Nine</div></div>
+      </div>
+    </div>
+
+    <div class="about-row" data-reveal>
+      <div class="about-row-lbl">Skills</div>
+      <div class="about-row-content">
+        <div class="skills-list">
+          <span class="skill-tag">Brand Strategy</span>
+          <span class="skill-tag">Digital Strategy</span>
+          <span class="skill-tag">Content Systems</span>
+          <span class="skill-tag">CRM Funnels</span>
+          <span class="skill-tag">Email Marketing</span>
+          <span class="skill-tag">Meta Ads</span>
+          <span class="skill-tag">Social Media Marketing</span>
+          <span class="skill-tag">Communication Strategy</span>
+          <span class="skill-tag">Analytics &amp; Reporting</span>
+          <span class="skill-tag">YouTube Strategy</span>
+          <span class="skill-tag">Google Business Profile</span>
+          <span class="skill-tag">MailChimp</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-row" data-reveal>
+      <div class="about-row-lbl">Education</div>
+      <div class="about-row-content">
+        <div class="exp-item">
+          <div class="exp-company">Master's in Advertising</div>
+          <div class="exp-role">Add university name here</div>
+          <div class="exp-year">Add year</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-row" data-reveal>
+      <div class="about-row-lbl">Experience</div>
+      <div class="about-row-content">
+        <div class="exp-item">
+          <div class="exp-company">Add Company Name</div>
+          <div class="exp-role">Add Role</div>
+          <div class="exp-year">Add Year Range</div>
+        </div>
+        <div class="exp-item">
+          <div class="exp-company">Add Company Name</div>
+          <div class="exp-role">Add Role</div>
+          <div class="exp-year">Add Year Range</div>
+        </div>
+        <div class="exp-item">
+          <div class="exp-company">Add Company Name</div>
+          <div class="exp-role">Add Role</div>
+          <div class="exp-year">Add Year Range</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <footer class="site-footer" style="margin-top:52px">
+    <div class="footer-links"><a href="/cdn-cgi/l/email-protection#ea828f868685aa87838685848399828b82c4898587">EMAIL ↗</a><a href="https://linkedin.com" target="_blank">LINKEDIN ↗</a></div>
+    <button class="footer-top" id="about-top">FROM THE TOP ↑</button>
+  </footer>
+</div>
+
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function(){
+  function $(id){return document.getElementById(id)}
+
+  function goTo(id){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+    var t=document.getElementById('page-'+id);
+    if(t){t.classList.add('active');window.scrollTo(0,0);setupReveal()}
+    closeNav();
+  }
+
+  function openNav(){$('navOverlay').classList.add('open')}
+  function closeNav(){$('navOverlay').classList.remove('open')}
+
+  $('hamburger').addEventListener('click',openNav);
+  $('navClose').addEventListener('click',closeNav);
+  $('nav-home').addEventListener('click',function(){goTo('home')});
+  $('nav-work').addEventListener('click',function(){goTo('work')});
+  $('nav-about').addEventListener('click',function(){goTo('about')});
+  $('who-arrow').addEventListener('click',function(){goTo('about')});
+
+  window.addEventListener('scroll',function(){
+    $('siteHeader').classList.toggle('border',window.scrollY>8);
+  });
+
+  $('go-ahilya').addEventListener('click',function(){goTo('cs-ahilya')});
+  $('go-circle').addEventListener('click',function(){goTo('cs-circle')});
+  $('go-colors').addEventListener('click',function(){goTo('cs-colors')});
+  $('back-ahilya').addEventListener('click',function(){goTo('work')});
+  $('back-circle').addEventListener('click',function(){goTo('work')});
+  $('back-colors').addEventListener('click',function(){goTo('work')});
+  $('next-ahilya').addEventListener('click',function(){goTo('cs-circle')});
+  $('next-circle').addEventListener('click',function(){goTo('cs-colors')});
+  $('next-colors').addEventListener('click',function(){goTo('cs-ahilya')});
+
+  ['home-top','work-top','ahilya-top','circle-top','colors-top','about-top'].forEach(function(id){
+    var el=$(id);
+    if(el)el.addEventListener('click',function(){window.scrollTo(0,0)});
+  });
+
+  var obs;
+  function setupReveal(){
+    if(obs)obs.disconnect();
+    obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}
+      });
+    },{threshold:0.1,rootMargin:'0px 0px -28px 0px'});
+    var ap=document.querySelector('.page.active');
+    if(ap)ap.querySelectorAll('[data-reveal]').forEach(function(el){
+      el.classList.remove('visible');obs.observe(el);
+    });
+  }
+
+  setupReveal();
+})();
+</script>
+</body>
+</html>
